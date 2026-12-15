@@ -16,8 +16,7 @@
     { question: "A person who welcomes guests", answer: "Receptionist" }
   ];
   const N = QUESTIONS.length;
-  const WIN_SCORE = 3; // ilk 3 puana ulaşan kazanır
-  const STORE_KEY = "quiz-arena-v2";
+  const STORE_KEY = "quiz-arena-v3"; // v3: sabit sıra, 8 soru bitince kazanan
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -198,12 +197,8 @@
   };
 
   /* ============ DURUM (yenilemede kaybolmaz) ============ */
-  const shuffled = () => {
-    const a = QUESTIONS.map((_, k) => k);
-    for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
-    return a;
-  };
-  const fresh = () => ({ i: 0, red: 0, blue: 0, revealed: QUESTIONS.map(() => false), done: false, order: shuffled() });
+  const inOrder = () => QUESTIONS.map((_, k) => k); // sorular yazıldığı sırayla sorulur
+  const fresh = () => ({ i: 0, red: 0, blue: 0, revealed: QUESTIONS.map(() => false), done: false, order: inOrder() });
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY));
@@ -369,7 +364,6 @@
 
     delta > 0 ? sfx[team]() : sfx.down();
     if (state.done) renderWinner();
-    else if (delta > 0 && next >= WIN_SCORE) setTimeout(showWinner, 700);
   }
 
   /* ============ GEZİNME ============ */
